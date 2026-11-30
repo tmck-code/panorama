@@ -4,10 +4,102 @@
 
 ## tmck-code's custom changes
 
-- display yawspeed and mouse sensitivity in the speedometer, underneath the speed
-- use yellow for the main speedometer number
-  - when using "colour mode == comparison based", use green & orange for increase/decrease rather than red & blue
- 
+This is a personal fork of the Momentum Mod Panorama UI. It changes the in-game HUD (heads-up display):
+
+- **Yaw speed and mouse sensitivity readout**: a single label at the bottom of the screen.
+- **Speedometer colours**: yellow for the main speed number. With "colour mode == comparison based", green and orange
+  show increase and decrease, instead of red and blue.
+- **Crouch indicator**: a bar on the speedometer that shrinks and changes colour while you crouch.
+- **Start velocity and jump speed on every stage**: shown in one row. Drops after a respawn are not counted as a start
+  velocity.
+
+### Installation (Linux)
+
+The game loads every folder inside `momentum/custom/` on launch and uses its files in place of the stock ones. You
+install this fork by cloning it into that folder. No build step and no Node.js are needed; the game compiles the
+TypeScript and SCSS itself.
+
+**Requirements**
+
+- Momentum Mod Playtest installed through Steam (tested on build `26837044`)
+- `git`
+
+**1. Find your game folder**
+
+The default Steam location is:
+
+```bash
+~/.local/share/Steam/steamapps/common/Momentum Mod Playtest
+```
+
+If the game is in another Steam library, open Steam, right-click the game, then choose _Manage_ > _Browse local files_.
+
+**2. Clone the fork into `momentum/custom/`**
+
+```bash
+GAME_DIR="$HOME/.local/share/Steam/steamapps/common/Momentum Mod Playtest"
+
+mkdir -p "$GAME_DIR/momentum/custom/PanoramaDev"
+cd "$GAME_DIR/momentum/custom/PanoramaDev"
+git clone --recurse-submodules https://github.com/tmck-code/panorama.git
+```
+
+You should end up with `momentum/custom/PanoramaDev/panorama` containing the contents of this repository. The folder
+must be named `panorama`.
+
+**3. (Optional) Make the crouch indicator respond instantly**
+
+Without this step the crouch indicator still works, but it follows the game's crouch state, which is delayed while the
+player stands up. With this step it follows your duck key directly.
+
+Add these lines to `momentum/cfg/autoexec.cfg` in your game folder (create the file if it does not exist). Replace
+`ctrl` with the key you use to duck:
+
+```
+alias "+duckind" "+duck; setinfo duckpressed 1"
+alias "-duckind" "-duck; setinfo duckpressed 0"
+bind "ctrl" "+duckind"
+setinfo duckpressed 0
+```
+
+The same lines are in [`autoexec.cfg`](autoexec.cfg) in this repository, with the author's own key binds.
+
+**4. Start the game**
+
+Restart Momentum Mod if it was running. Load any map; the yaw speed and sensitivity label at the bottom of the screen
+confirms that the fork is loaded.
+
+### Updating
+
+```bash
+cd "$GAME_DIR/momentum/custom/PanoramaDev/panorama"
+git pull --recurse-submodules
+```
+
+Then restart the game.
+
+### Game updates and version matching
+
+The UI code calls functions provided by the game, so the two must be from about the same version. The `master` branch of
+this fork is merged with the upstream UI version that matches game build `26837044`. After Steam updates the game, the
+fork can be out of date until it is merged with upstream again. If the HUD or menus break after a game update, uninstall
+the fork (below) and check this repository for a newer commit.
+
+To see your installed build number:
+
+```bash
+grep buildid "$HOME/.local/share/Steam/steamapps/appmanifest_1802710.acf"
+```
+
+### Uninstalling
+
+```bash
+rm -rf "$GAME_DIR/momentum/custom/PanoramaDev"
+```
+
+If you added the lines from step 3, remove them from `momentum/cfg/autoexec.cfg` and bind your duck key back to `+duck`
+(for example `bind "ctrl" "+duck"`). The game then uses its stock UI again.
+
 ### custom changes demo
 
 https://github.com/user-attachments/assets/12cf24b7-9078-4093-904a-5e9ea9b54e93
